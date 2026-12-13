@@ -28,20 +28,20 @@ dialog p{margin:10px 0}dialog button{border-radius:8px}.close{position:absolute;
 #words{font:17px/1.6 Georgia,"SimSun",serif;margin:6px auto 8px;text-wrap:balance}
 #album section{display:flex;justify-content:space-between;align-items:center;font-variant-numeric:tabular-nums}
 input[type=text]{width:100%;border:1px solid #cc93a5;border-radius:7px;background:#fffcf9;padding:10px 12px;margin:6px 0 15px;caret-color:#972149}
-#slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:9px 0}
-#slots button{padding:0;overflow:hidden}#slots img{width:100%;height:min(13dvh,96px);object-fit:cover}
+#slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:9px 0}
+#slots button{padding:0;overflow:hidden}#slots img{width:100%;height:min(11dvh,80px);object-fit:cover}
 small{display:block;color:#754056;line-height:1.5}#edit section{margin-top:16px;display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap}
 dialog button:disabled{opacity:.46;cursor:wait}#apply{background:#822a50;color:#fff1f5;padding:0 20px}#notice{position:fixed;bottom:15%;text-align:center;width:100%;pointer-events:none}
 @media(max-width:550px){footer{font-size:12px;gap:4px;letter-spacing:0}nav{font-size:13px;gap:0}nav button{padding:0 10px}}
 </style></head>
-<body><canvas id="stage" aria-label="粉色粒子圣诞树，拖动旋转，长按变出圣诞老人。可用左右键旋转，数字键一至六拆礼物。"></canvas>
+<body><canvas id="stage" aria-label="粉色粒子圣诞树，拖动旋转，长按变出圣诞老人。可用左右键旋转，数字键 1 至 6 打开正面礼盒，按住 Shift 加数字键打开背面礼盒。"></canvas>
 <nav aria-label="播放与定制">
 <button id="replay" title="重新播放" aria-label="重新播放"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg></button>
 <button id="pause" title="暂停" aria-label="暂停"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></svg></button>
 <button id="music" title="开启音乐" aria-label="开启音乐"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></svg></button>
 <button id="custom"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>定制祝福</button>
 </nav>
-<footer><span>拖动旋转　·　长按变出圣诞老人</span><button id="unwrap"><svg viewBox="0 0 24 24"><path d="M2 8h20v4H2zM4 12v9h16v-9M12 8v13M12 8C1 8 6-3 12 8c6-11 11 0 0 0"/></svg>拆礼物</button></footer>
+<footer><span>拖动旋转 · 点果子 · 长按变身</span><button id="unwrap"><svg viewBox="0 0 24 24"><path d="M2 8h20v4H2zM4 12v9h16v-9M12 8v13M12 8C1 8 6-3 12 8c6-11 11 0 0 0"/></svg>拆礼物</button></footer>
 <div id="notice" role="status"></div>
 <dialog id="album" aria-labelledby="who"><button class="close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
 <img id="picture" alt="圣诞礼盒照片"><h2 id="who"></h2><p id="words"></p>
@@ -49,7 +49,7 @@ dialog button:disabled{opacity:.46;cursor:wait}#apply{background:#822a50;color:#
 <dialog id="edit" aria-labelledby="title"><button class="close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
 <h2 id="title">定制圣诞祝福</h2>
 <label>收礼人的名字<input id="person" type="text" maxlength="16" placeholder="留空使用通用祝福"></label>
-轻点照片替换礼物
+轻点照片替换礼物，前六张在正面
 <div id="slots"></div><input id="file" type="file" accept="image/*" hidden>
 <small id="help" role="status">照片仅在本机处理。保存的网页会包含名字和所选照片，可离线打开。</small>
 <section><button id="reset">恢复默认</button><button id="save">保存网页版</button><button id="apply">预览</button></section></dialog>

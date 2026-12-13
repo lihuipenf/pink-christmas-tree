@@ -18,7 +18,8 @@ __pycache__/
 !lake.png
 !圣诞老人变身预览.png
 *.jpg
-!photo[0-5].jpg
+!photo[0-9].jpg
+!photo1[01].jpg
 *.jpeg
 *.webp
 *.heic

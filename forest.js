@@ -4,7 +4,8 @@ import {makeSanta,throwAge} from './santa.js'
 import {transformGLSL} from './stardust.js'
 import {fireworks} from './fireworks.js'
 import {fawn} from './deer.js'
-import {makeApples} from './apples.js'
+import {makeTrails,makeSurprise} from './ornament-magic.js'
+import {makeApples,depthFade} from './apples.js'
 const H=6.55,turns=7.24
 function helix(t){
  let q=t*tau*turns+.38,r=3.26*(1-t)**.86+.045
@@ -141,7 +142,12 @@ export function makeScene(scene){
  comets.push([x+d*1.85,y+d*1.28,0,1-d,.64*(1-d),1-d,.069*(1-d),0,rand()])
  }}
  let fx=group(world),heart=points(fx,hearts,5),shower=points(fx,comets,6)
- const gifts=Array.from({length:6},(_,i)=>gift(world,i)),sparks=group(world),pop=points(sparks,burst,4)
+ const gifts=Array.from({length:12},(_,i)=>{
+   const box=gift(world,i%6)
+   box.fade=depthFade(box.root)
+   return box
+ })
+ const sparks=group(world),pop=points(sparks,burst,4)
  let glows=Array.from({length:32},(_,i)=>{
  let u=i/32,p=helix(u);return glow(tree,p.x,p.y,p.z,1.48-u*.65,0xff3d77,.17)
  })
@@ -151,10 +157,13 @@ export function makeScene(scene){
  let ring=new T.Mesh(new T.RingGeometry(.989,1,160),new T.MeshBasicMaterial({transparent:true,color:0xffbca7,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending}))
  ring.rotation.x=-Math.PI/2;scene.add(ring);rings.push(ring)
  }
- const slots=[[-.46,5.43,.83],[.94,4.55,.96],[-1.16,3.66,1.41],[.52,2.96,1.98],[-1.74,1.7,1.76],[1.71,1.49,1.64]]
+ const slots=[[-.46,5.43,.83],[.94,4.55,.96],[-1.16,3.66,1.41],[.52,2.96,1.98],[-1.74,1.7,1.76],[1.71,1.49,1.64],
+   [-.29,5.48,-.82],[.92,4.72,-.94],[-1.16,4.12,-1.18],
+   [.32,3.01,-1.91],[1.68,1.95,-1.72],[-1.55,1.74,-1.96]]
  const names=group(scene),signature=points(names,Array.from({length:16000},()=>[0,0,0,1,.71,.39,.042,0,rand()]),7)
  const santa=makeSanta(world,needles),skyShow=fireworks(scene)
  const flare=glow(world,0,7.15,0,4.3,0xffcc83,0,1)
+ const trails=makeTrails(tree,apples.ornaments,needles),surprise=makeSurprise(scene)
  let lastName
  function drawName(name){
  if(lastName===name)return
@@ -181,7 +190,7 @@ export function makeScene(scene){
  const vanish=smooth(0,.35,back)
  const join=smooth(1.26,3.60,phase)
  let life=1-smooth(18.05,19.92,t),prog=(t-1.46)/4.45,pulse=(t-10.2)/1.6
- let a=angle+.19*sin((t-9.7)*.53)
+ let a=angle
  tree.rotation.y=a;world.position.x=x0;world.scale.setScalar(1-.82*(1-life))
  let strength=life*(1-spread)
  santa.pose(magic,phase,a)
@@ -189,7 +198,7 @@ export function makeScene(scene){
  flare.material.opacity=flash*1.38
  flare.position.y=7.22
  const floorGlow=life*(1-.55*spread+.55*join)
- apples(clock,prog,strength,pulse)
+ surprise(state,mirror)
  needles(clock,density,prog,life,spread,pulse)
  thread(clock,density,prog,strength)
  flakes(clock,density,0,mirror?0:.73)
@@ -209,7 +218,7 @@ export function makeScene(scene){
  const skyX=min(3.55,width/2-2.64*skyScale),skyY=5.38
  const showHeart=fireworksAge>0&&phase>2.55&&!mirror
  skyShow(fireworksAge,skyX,skyY,skyScale,density,showHeart?1-vanish:0)
- names.visible=(active===5||showHeart)&&!mirror
+ names.visible=(active===5||active===11||showHeart)&&!mirror
  if(names.visible){
  drawName(state.name||'圣诞快乐')
  if(showHeart){
@@ -223,19 +232,24 @@ export function makeScene(scene){
  }
  }
  let action=mirror?11.07:11.57
- for(let i=0;i<6;i++){
- let {root,lid,light:shine,spark}=gifts[i],[x,y,z]=slots[i],toDeer=i===5?smooth(8,10.28,t):0
- let open=i===5?smooth(action,action+.62,t)*(1-smooth(15.55,16.4,t)):0
+ const messenger=state.messenger??5
+ for(let i=0;i<gifts.length;i++){
+ let {root,lid,light:shine,spark}=gifts[i],[x,y,z]=slots[i]
+ const toDeer=i===messenger?smooth(8,10.28,t)*(1-smooth(16.5,17.98,t)):0
+ let open=i===messenger?smooth(action,action+.62,t)*(1-smooth(15.55,16.4,t)):0
  if(i===active)open=max(open,smooth(0,.46,age)*(1-smooth(1.5,2,age)))
- const fly=smooth(.33+.195*i,2.39+.176*i,phase)
+ const fly=smooth(.33+.092*i,2.39+.084*i,phase)
  let v=smooth(y/H-.109,y/H+.018,prog)*life
  open*=1-smooth(0,.42,phase)
  root.position.set(x,y+.064*sin(clock*1.8+i*5),z).applyAxisAngle(V(0,1,0),a)
  root.position.lerp(V(2.785,1.45,1.17),toDeer)
- root.rotation.set(.09+.075*sin(i+clock),.4*cos(i*7+clock*.76)+a*(1-toDeer),.127*sin(clock+i*2)-.055)
+ root.rotation.set(.09+.075*sin(i+clock),.4*cos(i*7+clock*.76)+.48*sin(a)*(1-toDeer),.127*sin(clock+i*2)-.055)
+ const depth=root.position.z/Math.hypot(x,z)
+ const facing=i===active?1:smooth(-.26,.59,depth)
+ let visibility=facing+(1-facing)*smooth(0,.45,fly)
  if(fly>0){
    root.position.lerp(V(-2.23,2.22,.5),fly)
-   root.position.y+=sin(fly*PI)*(1.21+.14*i)
+   root.position.y+=sin(fly*PI)*(1.21+.09*i)
    root.position.x+=sin(fly*PI)*(i%2?.93:-.82)
    root.position.z+=sin(fly*PI)*1.48
    root.rotation.y+=fly*tau
@@ -248,25 +262,31 @@ export function makeScene(scene){
    const raise=smooth(0,.42,toss),arc=clamp((toss-.42)/1.11)
    root.position.set(-2.21-.47*raise-.33*sin(PI*arc)+.77*arc*arc,2.36+1.28*raise+2.51*sin(PI*arc)-3.97*arc*arc,.5+.82*raise+arc*7.6)
    root.rotation.set(.04+.93*arc,.27+arc*3.55,-.23+arc*1.18)
+   visibility=1
    v=smooth(0,.22,toss)*(.97+3.92*arc**2)*(1-smooth(.82,1,arc))*(1-vanish)
  }
- root.scale.setScalar(v*(.79+.033*i+.15*toDeer+.045*open))
- lid.rotation.x=-1.68*open;shine.material.opacity=v*(open*.84+.56*Math.exp(-((pulse-y/H)**2)*85))
- spark.material.opacity=v*(.64+.36*sin(i+clock*3))
+ v*=.42+.58*visibility
+ gifts[i].fade(.032+.968*visibility)
+ root.userData.available=depth>-.02&&phase===0
+ root.scale.setScalar(v*(.77+.032*(i%6)+.15*toDeer+.045*open))
+ lid.rotation.x=-1.68*open;shine.material.opacity=visibility*v*(open*.84+.56*Math.exp(-((pulse-y/H)**2)*85))
+ spark.material.opacity=visibility*v*(.64+.36*sin(i+clock*3))
  root.visible=v>.01
  }
- sparks.position.copy(gifts[active>=0?active:5].root.position)
+ apples.update(state,prog,life,pulse,gifts)
+ trails(phase,density)
+ sparks.position.copy(gifts[active>=0?active:messenger].root.position)
  let dt=active>=0?age:t-action
  pop(clock,density,clamp(dt/2),dt>=0&&dt<2?strength:0)
  fx.position.copy(sparks.position)
- heart(clock,density,clamp(age/1.8),active===3?.87:0)
- shower(clock,density,clamp(age/1.7),active===2?.85:0)
+ heart(clock,density,clamp(age/1.8),(active===3||active===8)?.87:0)
+ shower(clock,density,clamp(age/1.7),(active===2||active===9)?.85:0)
  rings.forEach((r,i)=>{
  let isDeer=i>=3,f=(clock*.47+i/3)%1,size=isDeer?.28+f*1.4:1.38+f*2.64
  r.position.set(isDeer?deer.root.position.x-.23:x0,.012,isDeer?1.17:0)
  r.scale.setScalar(size);r.material.opacity=(1-f)*.46*floorGlow*(isDeer?max(join,smooth(6,9,t)):smooth(0,1.6,t))
  })
  }
- return {draw,gifts,tree,deer}
+ return {draw,gifts,tree,deer,ornaments:apples.ornaments}
 }
 

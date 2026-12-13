@@ -98,7 +98,7 @@ export async function setup(canvas,lake,movie){
  ctx.fillText(title,896,192+size*.27)
  writing.needsUpdate=true
  }
- Object.assign(state,{width,density,x0})
+ Object.assign(state,{width,height,base,density,x0})
  u.clock.value=clock;u.progress.value=1.04*smooth(12.48,15.23,t);u.alpha.value=(1-smooth(17.96,18.94,t))*(1-spread)+smooth(3,3.62,state.phase)*smooth(3.55,4.2,state.magic)
  if(state.phase>=3)u.progress.value=1.04
  renderer.setClearColor(0,0)
@@ -112,9 +112,17 @@ export async function setup(canvas,lake,movie){
  function boxes(){
  return model.gifts.map(({root})=>{
  let p=root.getWorldPosition(new T.Vector3).project(cam)
- return {x:(p.x+1)*innerWidth/2,y:(1-p.y)*innerHeight/2,r:root.visible?max(17,root.scale.x*innerHeight/height*.56):0,z:p.z}
+ return {x:(p.x+1)*innerWidth/2,y:(1-p.y)*innerHeight/2,r:root.visible&&root.userData.available?max(17,root.scale.x*innerHeight/height*.56):0,z:p.z}
  })
  }
- return {render,resize,boxes}
+ function ornaments(){
+   return model.ornaments.map(({o,type,kind},id)=>{
+     const position=o.getWorldPosition(new T.Vector3),p=position.clone().project(cam)
+     const available=o.visible&&o.userData.available
+     return {id,type,kind,position,x:(p.x+1)*innerWidth/2,y:(1-p.y)*innerHeight/2,
+       r:available?max(13,o.scale.x*innerHeight/height*1.42):0,z:p.z}
+   })
+ }
+ return {render,resize,boxes,ornaments}
 }
 
